@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.idea/
+.env
+# Built from data/ by legacy/build_vector_db.py
+chroma_db/
+# Built from data/ by superstore_agent.warehouse
+var/

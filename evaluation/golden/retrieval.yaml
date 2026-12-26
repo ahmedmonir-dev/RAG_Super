@@ -1,0 +1,48 @@
+# Which section answers each question, as document#heading. Written by hand, in other words than the
+# documents use where a real user would. Several entries mean that any of them is right.
+dev:
+  - {q: "How long do I have to send something back?", a: ["returns-policy#Return window"]}
+  - {q: "when do i get my money back", a: ["returns-policy#Refund method"]}
+  - {q: "Can I return a chair I already put together?", a: ["returns-policy#Items that cannot be returned"]}
+  - {q: "What is the biggest discount allowed on Technology?", a: ["discount-policy#Maximum discount by category"]}
+  - {q: "Who signs off on a reduction above the limit?", a: ["discount-policy#Approval above the limit"]}
+  - {q: "Can a promotion be stacked with a volume discount?", a: ["discount-policy#Combining discounts"]}
+  - {q: "How fast should First Class orders go out?", a: ["shipping-policy#Delivery promises by ship mode"]}
+  - {q: "What happens if my parcel leaves too late?", a: ["shipping-policy#Late dispatch"]}
+  - {q: "Do you match prices from eBay-style marketplaces?", a: ["price-matching#What we do not match"]}
+  - {q: "How long can a company wait before paying its invoice?", a: ["payment-terms#Corporate accounts"]}
+  - {q: "my printer broke after a year and a half, is it covered", a: ["warranty#Standard cover"]}
+  - {q: "Do we know how old our customers are?", a: ["privacy-policy#What we store"]}
+  - {q: "How is margin defined?", a: ["metric-definitions#Profit and margin"]}
+  - {q: "What margin should Furniture reach?", a: ["margin-targets#Targets by category"]}
+  - {q: "What happens to a product group that keeps losing money?", a: ["margin-targets#Loss-making products"]}
+  - {q: "What is a Home Office customer?", a: ["segments#Home Office"]}
+  - {q: "Do you deliver to Honolulu?", a: ["regions#Areas we do not serve"]}
+  - {q: "How do I become a Gold member?", a: ["loyalty-program#Membership levels"]}
+  - {q: "Why do Tables lose money?", a: ["category-furniture#Known problems"]}
+  - {q: "What went wrong in September 2017?", a: ["review-2017-q3#Problems"]}
+  - {q: "Why was hiring stopped in the Central region?", a: ["review-2017-q1#Decisions"]}
+  - {q: "Are you open on Sundays?", a: ["customer-service#Opening hours"]}
+heldout:
+  - {q: "Who pays the postage when I send an item back?", a: ["returns-policy#Return shipping"]}
+  - {q: "How much can we mark down discontinued stock?", a: ["discount-policy#Clearance stock"]}
+  - {q: "Until what time can I order for the same day?", a: ["shipping-policy#Order cut-off time"]}
+  - {q: "Who brings a bookcase to my door?", a: ["shipping-policy#Large items"]}
+  - {q: "when can i ask for the lower price of another shop", a: ["price-matching#When we match a price"]}
+  - {q: "What if a client does not pay on time?", a: ["payment-terms#Late payment"]}
+  - {q: "What proof do I need for a faulty product?", a: ["warranty#Making a claim"]}
+  - {q: "Is water damage covered?", a: ["warranty#What is excluded"]}
+  - {q: "How many years are orders stored?", a: ["privacy-policy#How long we keep it"]}
+  - {q: "Does the sales figure include tax?", a: ["metric-definitions#Sales"]}
+  - {q: "How do we work out average order value?", a: ["metric-definitions#Average order value"]}
+  - {q: "What follows when a category misses its margin goal?", a: ["margin-targets#When a target is missed"]}
+  - {q: "What perks do Silver members have?", a: ["loyalty-program#Benefits"]}
+  - {q: "how many pieces make an order bulk", a: ["bulk-orders#What counts as bulk"]}
+  - {q: "What reduction do I get for 25 units?", a: ["bulk-orders#Volume discount"]}
+  - {q: "Why are Binders so cheap?", a: ["category-office-supplies#Known problems"]}
+  - {q: "Who is allowed to quote a Machine?", a: ["category-technology#Plan"]}
+  - {q: "What did management decide about freight in 2017?", a: ["review-2017-q2#Decisions"]}
+  - {q: "Why were December 2016 orders delayed?", a: ["review-2016-q4#Problems"]}
+  - {q: "How quickly is an email answered?", a: ["customer-service#Response times"]}
+  - {q: "When do we send a supplier's delivery back?", a: ["supplier-standards#Quality checks"]}
+  - {q: "Can states switch regions in the middle of the year?", a: ["regions#Territory changes"]}

@@ -1,0 +1,451 @@
+# Development questions: free to read and tune prompts on.
+# Answers are SQL over the raw order lines, so no expected number is typed by hand.
+- id: tot-01
+  kind: total
+  question: What were total sales in 2016?
+  check: values
+  sql: select sum(sales) from lines where year=2016
+- id: tot-03
+  kind: total
+  question: how many orders did we get in 2017
+  check: values
+  sql: select count(distinct order_id) from lines where year=2017
+- id: tot-04
+  kind: total
+  question: Number of distinct customers in the whole dataset?
+  check: values
+  sql: select count(distinct customer_id) from lines
+- id: tot-05
+  kind: total
+  question: What did the Consumer segment bring in, in sales?
+  check: values
+  sql: select sum(sales) from lines where segment='Consumer'
+- id: tot-06
+  kind: total
+  question: total sales for the state of texas
+  check: values
+  sql: select sum(sales) from lines where state='Texas'
+- id: tot-08
+  kind: total
+  question: What's the total profit from Tables?
+  check: values
+  sql: select sum(profit) from lines where sub_category='Tables'
+- id: tot-09
+  kind: total
+  question: Give me sales for March 2015.
+  check: values
+  sql: select sum(sales) from lines where year=2015 and month=3
+- id: tot-10
+  kind: total
+  question: What is the average order value over the full period?
+  check: values
+  sql: select sum(sales)/count(distinct order_id) from lines
+- id: tot-11
+  kind: total
+  question: how much did we sell in Seattle?
+  check: values
+  sql: select sum(sales) from lines where city='Seattle'
+- id: tot-13
+  kind: total
+  question: How many orders were shipped Same Day?
+  check: values
+  sql: select count(distinct order_id) from lines where ship_mode='Same Day'
+- id: tot-15
+  kind: total
+  question: How many units did we sell in 2014?
+  check: values
+  sql: select sum(quantity) from lines where year=2014
+- id: tot-17
+  kind: total
+  question: What was the average number of days between ordering and shipping, per order line?
+  check: values
+  sql: select avg(date_diff('day', order_date, ship_date)) from lines
+- id: tot-19
+  kind: total
+  question: What share of total sales, in percent, comes from California?
+  check: values
+  sql: select sum(sales) filter (state='California')/sum(sales) from lines
+  unit: percent
+- id: rank-02
+  kind: ranking
+  question: Which product category generates the most revenue?
+  check: top
+  sql: select category, sum(sales) from lines group by 1 order by 2 desc limit 1
+  by: category
+- id: rank-04
+  kind: ranking
+  question: Which state is the least profitable?
+  check: top
+  sql: select state, sum(profit) from lines group by 1 order by 2 limit 1
+  by: state
+  lowest: true
+- id: rank-05
+  kind: ranking
+  question: Which city has the highest total sales?
+  check: top
+  sql: select city, sum(sales) from lines group by 1 order by 2 desc limit 1
+  by: city
+- id: rank-07
+  kind: ranking
+  question: Which month of the year has the highest sales, adding up all years?
+  check: top
+  sql: select month, sum(sales) from lines group by 1 order by 2 desc limit 1
+  by: month
+- id: rank-09
+  kind: ranking
+  question: What sub-category loses the most money?
+  check: top
+  sql: select sub_category, sum(profit) from lines group by 1 order by 2 limit 1
+  by: sub_category
+  lowest: true
+- id: rank-10
+  kind: ranking
+  question: Which ship mode is used for the most orders?
+  check: top
+  sql: select ship_mode, count(distinct order_id) from lines group by 1 order by 2 desc limit 1
+  by: ship_mode
+- id: rank-12
+  kind: ranking
+  question: In which year did we sell the fewest units?
+  check: top
+  sql: select year, sum(quantity) from lines group by 1 order by 2 limit 1
+  by: year
+  lowest: true
+- id: rank-13
+  kind: ranking
+  question: whats the single best selling product by revenue
+  check: top
+  sql: select product_name, sum(sales) from lines group by 1 order by 2 desc limit 1
+  by: product_name
+- id: rank-14
+  kind: ranking
+  question: Which region makes the least profit?
+  check: top
+  sql: select region, sum(profit) from lines group by 1 order by 2 limit 1
+  by: region
+  lowest: true
+- id: rank-16
+  kind: ranking
+  question: Rank the four regions by profit, highest first.
+  check: order
+  sql: select region, sum(profit) from lines group by 1 order by 2 desc limit 4
+  by: region
+- id: rank-18
+  kind: ranking
+  question: top 3 sub-categories by proft
+  check: order
+  sql: select sub_category, sum(profit) from lines group by 1 order by 2 desc limit 3
+  by: sub_category
+- id: rank-19
+  kind: ranking
+  question: Order the three categories from most to least units sold.
+  check: order
+  sql: select category, sum(quantity) from lines group by 1 order by 2 desc limit 3
+  by: category
+- id: rank-21
+  kind: ranking
+  question: Which 3 states lose the most money? Worst first.
+  check: order
+  sql: select state, sum(profit) from lines group by 1 order by 2 limit 3
+  by: state
+- id: cmp-01
+  kind: comparison
+  question: Compare total sales of Technology and Furniture.
+  check: rows
+  sql: select category, sum(sales) from lines where category in ('Technology','Furniture') group by 1
+    order by 1
+  by: category
+- id: cmp-02
+  kind: comparison
+  question: How much more profit did the West make than the East?
+  check: values
+  sql: select sum(profit) filter (region='West') - sum(profit) filter (region='East') from lines
+- id: cmp-04
+  kind: comparison
+  question: By how many dollars did 2017 sales beat 2016 sales?
+  check: values
+  sql: select sum(sales) filter (year=2017) - sum(sales) filter (year=2016) from lines
+- id: cmp-05
+  kind: comparison
+  question: compare consumer and corporate segments on profit
+  check: rows
+  sql: select segment, sum(profit) from lines where segment in ('Consumer','Corporate') group by 1 order
+    by 1
+  by: segment
+- id: cmp-06
+  kind: comparison
+  question: How many times larger are California's sales than Texas's?
+  check: values
+  sql: select sum(sales) filter (state='California')/sum(sales) filter (state='Texas') from lines
+- id: cmp-07
+  kind: comparison
+  question: Compare the number of orders in New York City and Los Angeles.
+  check: rows
+  sql: select city, count(distinct order_id) from lines where city in ('New York City','Los Angeles')
+    group by 1 order by 1
+  by: city
+- id: cmp-08
+  kind: comparison
+  question: Phones or Chairs, how do their sales compare?
+  check: rows
+  sql: select sub_category, sum(sales) from lines where sub_category in ('Phones','Chairs') group by 1
+    order by 1
+  by: sub_category
+- id: cmp-10
+  kind: comparison
+  question: 'First Class versus Second Class shipping: total sales of each'
+  check: rows
+  sql: select ship_mode, sum(sales) from lines where ship_mode in ('First Class','Second Class') group
+    by 1 order by 1
+  by: ship_mode
+- id: cmp-11
+  kind: comparison
+  question: How do Washington and Pennsylvania compare on profit?
+  check: rows
+  sql: select state, sum(profit) from lines where state in ('Washington','Pennsylvania') group by 1 order
+    by 1
+  by: state
+- id: cmp-12
+  kind: comparison
+  question: How much more did we sell in November than in October, all years combined?
+  check: values
+  sql: select sum(sales) filter (month=11) - sum(sales) filter (month=10) from lines
+- id: trend-01
+  kind: trend
+  question: What is the sales trend over the 4-year period? Give the total for each year.
+  check: rows
+  sql: select year, sum(sales) from lines group by 1 order by 1
+  by: year
+- id: trend-02
+  kind: trend
+  question: By what percentage did sales grow from 2014 to 2017?
+  check: values
+  sql: select sum(sales) filter (year=2017)/sum(sales) filter (year=2014)-1 from lines
+  unit: percent
+- id: trend-06
+  kind: trend
+  question: How have Technology sales moved year by year?
+  check: rows
+  sql: select year, sum(sales) from lines where category='Technology' group by 1 order by 1
+  by: year
+- id: trend-07
+  kind: trend
+  question: Number of orders per year?
+  check: rows
+  sql: select year, count(distinct order_id) from lines group by 1 order by 1
+  by: year
+- id: trend-08
+  kind: trend
+  question: Show quarterly sales for 2016.
+  check: rows
+  sql: select 'Q'||quarter(order_date), sum(sales) from lines where year=2016 group by 1 order by 1
+  by: quarter
+- id: trend-09
+  kind: trend
+  question: How did Furniture profit change each year?
+  check: rows
+  sql: select year, sum(profit) from lines where category='Furniture' group by 1 order by 1
+  by: year
+- id: trend-10
+  kind: trend
+  question: Which month of 2017 had the highest sales?
+  check: top
+  sql: select month, sum(sales) from lines where year=2017 group by 1 order by 2 desc limit 1
+  by: month
+- id: trend-14
+  kind: trend
+  question: How many units did we sell each year?
+  check: rows
+  sql: select year, sum(quantity) from lines group by 1 order by 1
+  by: year
+- id: mar-03
+  kind: margin
+  question: What is our overall profit margin?
+  check: values
+  sql: select sum(profit)/sum(sales) from lines
+  unit: percent
+- id: mar-06
+  kind: margin
+  question: Top 3 sub-categories by profit margin, best first.
+  check: order
+  sql: select sub_category, sum(profit)/sum(sales) from lines group by 1 order by 2 desc limit 3
+  unit: percent
+  by: sub_category
+- id: mar-07
+  kind: margin
+  question: What margin did we make in New York City?
+  check: values
+  sql: select sum(profit)/sum(sales) from lines where city='New York City'
+  unit: percent
+- id: mar-09
+  kind: margin
+  question: Which customer segment has the best margin?
+  check: top
+  sql: select segment, sum(profit)/sum(sales) from lines group by 1 order by 2 desc limit 1
+  unit: percent
+  by: segment
+- id: mar-10
+  kind: margin
+  question: what was the magrin in 2015
+  check: values
+  sql: select sum(profit)/sum(sales) from lines where year=2015
+  unit: percent
+- id: mar-12
+  kind: margin
+  question: What profit margin do we make on lines discounted by more than 20%?
+  check: values
+  sql: select sum(profit)/sum(sales) from lines where discount>0.2
+  unit: percent
+- id: mar-13
+  kind: margin
+  question: Give me the profit margin per category.
+  check: rows
+  sql: select category, sum(profit)/sum(sales) from lines group by 1 order by 1
+  unit: percent
+  by: category
+- id: mar-14
+  kind: margin
+  question: Which year had the best profit margin?
+  check: top
+  sql: select year, sum(profit)/sum(sales) from lines group by 1 order by 2 desc limit 1
+  unit: percent
+  by: year
+- id: multi-03
+  kind: multi_filter
+  question: sales of chairs in california during 2016
+  check: values
+  sql: select sum(sales) from lines where sub_category='Chairs' and state='California' and year=2016
+- id: multi-05
+  kind: multi_filter
+  question: Which sub-category had the highest sales in the South in 2017?
+  check: top
+  sql: select sub_category, sum(sales) from lines where region='South' and year=2017 group by 1 order
+    by 2 desc limit 1
+  by: sub_category
+- id: multi-06
+  kind: multi_filter
+  question: Total profit on Binders in Texas?
+  check: values
+  sql: select sum(profit) from lines where sub_category='Binders' and state='Texas'
+- id: multi-07
+  kind: multi_filter
+  question: Which state in the East region has the lowest profit?
+  check: top
+  sql: select state, sum(profit) from lines where region='East' group by 1 order by 2 limit 1
+  by: state
+  lowest: true
+- id: multi-08
+  kind: multi_filter
+  question: How many units of office supplies did home office customers buy in 2017?
+  check: values
+  sql: select sum(quantity) from lines where category='Office Supplies' and segment='Home Office' and
+    year=2017
+- id: multi-09
+  kind: multi_filter
+  question: Top 3 cities by sales within the West region
+  check: order
+  sql: select city, sum(sales) from lines where region='West' group by 1 order by 2 desc limit 3
+  by: city
+- id: multi-10
+  kind: multi_filter
+  question: What were December 2016 sales for Technology?
+  check: values
+  sql: select sum(sales) from lines where category='Technology' and year=2016 and month=12
+- id: multi-11
+  kind: multi_filter
+  question: Profit margin of Office Supplies in the Central region?
+  check: values
+  sql: select sum(profit)/sum(sales) from lines where category='Office Supplies' and region='Central'
+  unit: percent
+- id: fup-01
+  kind: follow_up
+  question: What about the East?
+  history:
+  - What were total sales in the West region?
+  check: values
+  sql: select sum(sales) from lines where region='East'
+- id: fup-03
+  kind: follow_up
+  question: Only the ones in 2015.
+  history:
+  - How many orders did we get in California?
+  check: values
+  sql: select count(distinct order_id) from lines where state='California' and year=2015
+- id: fup-05
+  kind: follow_up
+  question: same thing but for Storage
+  history:
+  - Total sales for Chairs?
+  check: values
+  sql: select sum(sales) from lines where sub_category='Storage'
+- id: fup-06
+  kind: follow_up
+  question: And how much profit was that?
+  history:
+  - What were sales in Florida?
+  check: values
+  sql: select sum(profit) from lines where state='Florida'
+- id: fup-08
+  kind: follow_up
+  question: Within that region, which state sold the most units?
+  history:
+  - Which region sold the most units?
+  check: top
+  sql: select state, sum(quantity) from lines where region='West' group by 1 order by 2 desc limit 1
+  by: state
+- id: fup-10
+  kind: follow_up
+  question: What about Tables?
+  history:
+  - What was the profit margin for Copiers?
+  check: values
+  sql: select sum(profit)/sum(sales) from lines where sub_category='Tables'
+  unit: percent
+- id: amb-02
+  kind: ambiguous
+  question: Who are our top customers?
+  check: clarify
+- id: amb-04
+  kind: ambiguous
+  question: What is our worst product?
+  check: clarify
+- id: amb-06
+  kind: ambiguous
+  question: Is Furniture good?
+  check: clarify
+- id: amb-07
+  kind: ambiguous
+  question: Which state performs worst?
+  check: clarify
+- id: amb-08
+  kind: ambiguous
+  question: Give me the top 5.
+  check: clarify
+- id: una-02
+  kind: unanswerable
+  question: How many products were returned in 2016?
+  check: refuse
+- id: una-04
+  kind: unanswerable
+  question: What were total sales in 2012?
+  check: refuse
+- id: una-06
+  kind: unanswerable
+  question: What is the average age of our customers?
+  check: refuse
+- id: una-09
+  kind: unanswerable
+  question: What was the customer satisfaction score for the West region?
+  check: refuse
+- id: una-10
+  kind: unanswerable
+  question: How much did shipping cost us in 2015?
+  check: refuse
+- id: una-11
+  kind: unanswerable
+  question: What were sales in Hawaii?
+  check: refuse
+- id: una-12
+  kind: unanswerable
+  question: who won the world cup in 2018
+  check: refuse

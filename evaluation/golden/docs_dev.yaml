@@ -1,0 +1,36 @@
+# Development questions about the synthetic documents, and mixed ones that also need the sales data.
+# facts are patterns that the answer must contain. A mixed answer key is SQL, like the others.
+- {id: doc-01, kind: document, check: facts, question: "How long do customers have to return a phone?", facts: ['\b14\b'], sources: [returns-policy]}
+- {id: doc-02, kind: document, check: facts, question: "What is the maximum discount on Furniture?", facts: ['\b30\s?(%|percent)'], sources: [discount-policy]}
+- {id: doc-03, kind: document, check: facts, question: "within how many days must a second class order leave", facts: ['\b(5|five)\b'], sources: [shipping-policy]}
+- {id: doc-04, kind: document, check: facts, question: "How long is the warranty on copiers?", facts: ['\b24\b|two years'], sources: [warranty]}
+- {id: doc-05, kind: document, check: facts, question: "Why did we freeze hiring in the Central region?", facts: ['discount'], sources: [review-2017-q1]}
+- {id: doc-06, kind: document, check: facts, question: "What went wrong with the website in 2017?", facts: ['down|outage|offline', '\b(5|five)\b'], sources: [review-2017-q3]}
+- {id: doc-07, kind: document, check: facts, question: "How does the company define margin?", facts: ['profit', 'sales'], sources: [metric-definitions]}
+- {id: doc-08, kind: document, check: facts, question: "Can a promotion be combined with a volume discount?", facts: ["\\b(no|not|cannot|can't|never|only one)\\b"], sources: [discount-policy, bulk-orders]}
+- {id: doc-09, kind: document, check: facts, question: "What sales do I need for Gold status?", facts: ['5,?000'], sources: [loyalty-program]}
+- {id: doc-10, kind: document, check: refuse, question: "What is our policy on bringing pets to the office?"}
+- id: mix-01
+  kind: mixed
+  check: named
+  question: Which Furniture sub-categories broke the discount policy's limit?
+  by: sub_category
+  sql: select sub_category, max(discount) from lines where category='Furniture' group by 1 having max(discount) > 0.3 order by 2 desc
+- id: mix-02
+  kind: mixed
+  check: named
+  question: Which Technology sub-categories have had discounts above the allowed maximum?
+  by: sub_category
+  sql: select sub_category, max(discount) from lines where category='Technology' group by 1 having max(discount) > 0.2 order by 2 desc
+- id: mix-03
+  kind: mixed
+  check: values
+  unit: percent
+  question: What is the margin target for Furniture, and what margin did Furniture make in 2017?
+  sql: select sum(profit)/sum(sales) from lines where category='Furniture' and year=2017
+  facts: ['\b5(\.0+)?\s?(%|percent)']
+- id: mix-04
+  kind: mixed
+  check: values
+  question: How many order lines went over the discount limit for Technology?
+  sql: select count(*) from lines where category='Technology' and discount > 0.2

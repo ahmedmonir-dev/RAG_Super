@@ -1,0 +1,10 @@
+.git
+.venv
+.idea
+chroma_db
+var
+legacy
+evaluation
+tests
+**/__pycache__
+**/*.egg-info

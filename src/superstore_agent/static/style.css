@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f7f9, #15181d);
+  --card: light-dark(#ffffff, #1f242b);
+  --text: light-dark(#1b2027, #e6e9ee);
+  --muted: light-dark(#5b6572, #9aa5b3);
+  --line: light-dark(#dce0e6, #343b45);
+  --accent: light-dark(#1f5fae, #6ea8ee);
+  --loss: light-dark(#b3402e, #ee8b78);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 860px; min-height: 100vh; padding: 24px 16px;
+  display: flex; flex-direction: column; gap: 16px;
+  background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif;
+}
+h1 { margin: 0 0 4px; font-size: 24px; }
+header p, footer { margin: 0; color: var(--muted); }
+footer { font-size: 13px; }
+main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+#examples { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+#send { background: var(--accent); border-color: var(--accent); color: light-dark(#fff, #10151b); }
+form { display: flex; flex-wrap: wrap; gap: 8px; }
+input {
+  flex: 1 1 260px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--text); font: inherit;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.asked { align-self: flex-end; max-width: 85%; padding: 8px 14px; border-radius: 12px;
+  background: var(--accent); color: light-dark(#fff, #10151b); overflow-wrap: anywhere; }
+.reply { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); overflow-wrap: anywhere; }
+.text { white-space: pre-wrap; }
+.status, .meta { color: var(--muted); font-size: 14px; }
+.meta { margin-top: 10px; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--accent); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+pre { margin: 6px 0; font-size: 13px; white-space: pre-wrap; }
+.chart { display: block; width: 100%; height: auto; margin-top: 12px; }
+.chart text { fill: var(--text); font-size: 13px; }
+.chart rect { fill: var(--accent); }
+.chart rect.loss { fill: var(--loss); }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

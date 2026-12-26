@@ -1,0 +1,12 @@
+# The application. The old pipeline has its own list in legacy/requirements.txt.
+duckdb==2.0.1
+pandas==3.0.2
+PyYAML==6.0.5
+pydantic==2.14.4
+sqlglot==30.41.0
+anthropic==2.25.0
+ollama==0.6.5
+fastapi==0.168.5
+uvicorn==0.58.0
+mcp==2.4.1
+numpy==2.4.4

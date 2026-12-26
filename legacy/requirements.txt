@@ -1,0 +1,9 @@
+# What the original pipeline in legacy/ imports, pinned to the versions it was last run with.
+chromadb==1.5.8
+langchain-ollama==1.1.0
+numpy==2.4.4
+pandas==3.0.2
+sentence-transformers==5.4.1
+torch==2.11.0
+tqdm==4.67.3
+transformers==5.6.2

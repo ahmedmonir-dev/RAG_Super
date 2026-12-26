@@ -1,0 +1,79 @@
+# The only place where business terms are defined. The query builder and, later, the prompt read it.
+
+metrics:
+  sales:
+    sql: sum(sales.sales)
+    unit: usd
+    description: Total sales in dollars, also called revenue or turnover.
+  profit:
+    sql: sum(sales.profit)
+    unit: usd
+    description: Total profit in dollars. Negative means a loss.
+  margin:
+    sql: sum(sales.profit) / nullif(sum(sales.sales), 0)
+    unit: percent
+    description: Profit margin, total profit divided by total sales. Never an average of row margins.
+  orders:
+    sql: count(distinct sales.order_id)
+    unit: count
+    description: Number of distinct orders.
+  order_lines:
+    sql: count(*)
+    unit: count
+    description: Number of order lines. One order can have several.
+  quantity:
+    sql: sum(sales.quantity)
+    unit: count
+    description: Number of units (items) sold.
+  customers:
+    sql: count(distinct sales.customer_id)
+    unit: count
+    description: Number of distinct customers.
+  products:
+    sql: count(distinct product.product_id)
+    unit: count
+    description: Number of different products sold.
+  average_order_value:
+    sql: sum(sales.sales) / nullif(count(distinct sales.order_id), 0)
+    unit: usd
+    description: Sales per order.
+  average_discount:
+    sql: avg(sales.discount)
+    unit: percent
+    description: Average discount over order lines.
+  max_discount:
+    sql: max(sales.discount)
+    unit: percent
+    description: Highest discount actually given on any order line. The allowed limit is in the documents.
+  discounted_lines_share:
+    sql: avg((sales.discount > 0)::integer)
+    unit: percent
+    description: Share of order lines sold with any discount.
+  days_to_ship:
+    sql: avg(sales.ship_date - sales.order_date)
+    unit: days
+    description: Average days from order to shipping, over order lines.
+  max_days_to_ship:
+    sql: max(sales.ship_date - sales.order_date)
+    unit: days
+    description: Most days any order line took from order to shipping.
+
+# type "name": values are checked against the data, so a misspelled one gives an error, not zero.
+dimensions:
+  region: {sql: location.region, type: name, description: "West, East, Central or South."}
+  state: {sql: location.state, type: name, description: US state.}
+  city: {sql: location.city, type: name, description: "City. The same name can exist in several states."}
+  category: {sql: product.category, type: name, description: "Furniture, Office Supplies or Technology."}
+  sub_category: {sql: product.sub_category, type: name, description: "Such as Chairs, Phones or Binders."}
+  product: {sql: product.product_name, type: name, description: Product name.}
+  segment: {sql: customer.segment, type: name, description: "Consumer, Corporate or Home Office."}
+  customer: {sql: customer.customer_name, type: name, description: Customer name.}
+  ship_mode: {sql: sales.ship_mode, type: name, description: "Standard Class, Second Class, First Class or Same Day."}
+  year: {sql: date.year, type: number, description: Year of the order date.}
+  quarter: {sql: date.quarter, type: number, description: "Quarter of the year, 1 to 4."}
+  month: {sql: date.month, type: number, description: "Month of the year, 1 to 12, all years together."}
+
+# Can be filtered on, not grouped by.
+filters_only:
+  order_date: {sql: sales.order_date, type: date, description: "Order date, YYYY-MM-DD."}
+  discount: {sql: sales.discount, type: number, description: "Discount of the order line, 0.2 means 20%."}

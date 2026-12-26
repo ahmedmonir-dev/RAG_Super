@@ -1,0 +1,27 @@
+# Held out: never read an answer to these while changing the agent.
+- {id: doc-51, kind: document, check: facts, question: "How soon does a customer get a refund?", facts: ['\b(10|ten)\b'], sources: [returns-policy]}
+- {id: doc-52, kind: document, check: facts, question: "Who has to approve a discount far above the limit?", facts: ['finance director'], sources: [discount-policy]}
+- {id: doc-53, kind: document, check: facts, question: "what time do i have to order for same day shipping", facts: ['\b11\b'], sources: [shipping-policy]}
+- {id: doc-54, kind: document, check: facts, question: "How many days do corporate customers with a credit line have to pay?", facts: ['\b45\b'], sources: [payment-terms]}
+- {id: doc-55, kind: document, check: facts, question: "Why did orders arrive late in December 2016?", facts: ['label'], sources: [review-2016-q4]}
+- {id: doc-56, kind: document, check: facts, question: "Which places do we not ship to?", facts: ['Alaska', 'Hawaii'], sources: [regions]}
+- {id: doc-57, kind: document, check: facts, question: "What discount applies to an order line of 25 units?", facts: ['\b10\s?(%|percent)'], sources: [bulk-orders]}
+- {id: doc-58, kind: document, check: refuse, question: "What does the dress code say about jeans?"}
+- id: mix-51
+  kind: mixed
+  check: named
+  question: Which Office Supplies sub-categories were discounted more than the policy allows?
+  by: sub_category
+  sql: select sub_category, max(discount) from lines where category='Office Supplies' group by 1 having max(discount) > 0.2 order by 2 desc
+- id: mix-52
+  kind: mixed
+  check: values
+  unit: percent
+  question: What margin should Technology reach, and what did it reach in 2016?
+  sql: select sum(profit)/sum(sales) from lines where category='Technology' and year=2016
+  facts: ['\b15(\.0+)?\s?(%|percent)']
+- id: mix-53
+  kind: mixed
+  check: values
+  question: How many Furniture order lines were sold above the discount limit?
+  sql: select count(*) from lines where category='Furniture' and discount > 0.3

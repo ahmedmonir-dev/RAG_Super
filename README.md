@@ -1,402 +1,110 @@
+# Superstore Analytics Agent
 
-# RAG Superstore Sales Analyst
+Ask questions about four years of retail sales in plain English. A language model picks the tool,
+**code computes every number**, and each answer comes with its table, SQL and sources. It runs
+entirely on a laptop with a free local model.
 
-## 📌 Project Overview
+The first version ([legacy/](legacy/README.md)) was a course RAG project: it turned sales rows into
+sentences and let a small model read numbers out of search results. Asked for the number of orders
+in 2017, it counted the ones it could see and said 10. There were 1,687.
 
-RAG Superstore Sales Analyst is a Python-based Retrieval-Augmented Generation system designed to answer business questions about the **Sample Superstore** sales dataset.
+## Before and after
 
-The system converts structured sales data into natural-language business documents, stores them in a vector database, retrieves the most relevant context for a user question, and uses a local LLM to generate clear analytical answers.
+The same questions, held out during development and run once on the finished agent:
 
-This project demonstrates how RAG can be applied to business intelligence and data analysis tasks, allowing users to ask questions about sales, profit, regions, product categories, discounts, seasonality, and trends in natural language.
+| | Original RAG | This agent |
+|---|---|---|
+| Questions about the numbers (54), fully correct | 20% (12% to 33%) | **85%** (73% to 92%) |
+| Questions about documents (11), fully correct | no documents | 55% (28% to 79%) |
+| Median time per answer (11 development questions, idle laptop) | 61.5 s | 43.1 s |
 
-## 🎯 Project Goal
+Brackets are 95% intervals. The scorer uses fixed rules, with no AI judge, and the reference answers
+are SQL over the raw data. Full reports: [legacy](evaluation/reports/legacy.md),
+[agent](evaluation/reports/agent_qwen3.5_4b.md), [document search](evaluation/reports/retrieval.md),
+[timing](evaluation/reports/latency.md).
 
-The main goal of this project is to build a local AI-powered sales analyst that can answer questions such as:
+Two things changed at once, the design and the model (`llama3.2:3b` to `qwen3.5:4b`). With the old
+model, the new design did no better than the original. See the
+[case study](docs/case-study.md#what-the-numbers-do-not-say).
 
-- What is the sales trend over the 4-year period?
-- Which months show the highest sales?
-- Which product category generates the most revenue?
-- Which region has the best sales performance?
-- Which cities are the top performers?
-- What products are frequently sold at a discount?
-- How does the West region compare to the East in terms of profit?
+## How it works
 
-Instead of manually querying the dataset, the user can ask questions directly and receive interpreted answers supported by retrieved data context.
-
-## 🧠 What is RAG?
-
-Retrieval-Augmented Generation, or RAG, combines information retrieval with text generation.
-
-In this project, the system works as follows:
-
-1. The Superstore dataset is converted into text documents.
-2. Each document is embedded using a sentence-transformer model.
-3. The embeddings are stored in ChromaDB.
-4. When the user asks a question, the system retrieves the most relevant documents.
-5. The retrieved context is passed to a local LLM.
-6. The LLM generates a business-style answer based on the retrieved data.
-
-## 📊 Dataset
-
-The project uses the **Sample Superstore** dataset.
-
-The dataset contains sales transaction records with information such as:
-
-- Order date
-- Ship date
-- Customer name
-- Segment
-- Product name
-- Category
-- Sub-category
-- Ship mode
-- City
-- State
-- Region
-- Sales
-- Quantity
-- Discount
-- Profit
-
-The dataset is stored in:
-
-```text
-data/Sample_Superstore.csv
-````
-
-## 🧾 Document Generation
-
-The raw CSV data is transformed into multiple types of text documents to make retrieval more effective.
-
-The generated documents include:
-
-* Transaction-level records
-* Monthly sales summaries
-* Category and sub-category summaries
-* Region and state performance summaries
-* Yearly sales trend summaries
-* Seasonality summaries
-* Product discount summaries
-* City performance summaries
-* Category yearly trend summaries
-
-The processed text documents are saved as:
-
-```text
-data/sales_documents.csv
+```mermaid
+flowchart LR
+    Q[Question] --> C{Answer cache}
+    C -- hit --> A
+    C -- miss --> M[Model picks a tool]
+    M --> QM[query_metrics<br/>typed request to SQL]
+    M --> SQL[run_sql<br/>checked, read-only]
+    M --> D[search_documents<br/>with citations]
+    M --> R[ask back or refuse]
+    QM --> DB[(DuckDB)]
+    SQL --> DB
+    DB --> W[Model writes the answer]
+    D --> W
+    W --> N{Is every number<br/>in a tool result?}
+    N -- no, once --> W
+    N -- no, twice --> T[Table without prose]
+    N -- yes --> A[Answer, table, SQL, sources]
 ```
 
-## 🏗️ System Architecture
+| Part | File |
+|---|---|
+| Agent loop, at most six model calls | [agent.py](src/superstore_agent/agent.py) |
+| Metric definitions, the only place where "margin" is defined | [metrics.yaml](src/superstore_agent/metrics.yaml) |
+| Typed request to SQL | [metrics.py](src/superstore_agent/metrics.py) |
+| Checked free SQL | [sql_tool.py](src/superstore_agent/sql_tool.py) |
+| Document search | [search.py](src/superstore_agent/search.py) |
+| Number check | [render.py](src/superstore_agent/render.py) |
+| Answer cache, conversations, limits | [service.py](src/superstore_agent/service.py) |
+| Web API and page | [api.py](src/superstore_agent/api.py) |
+| The same tools over MCP | [mcp_server.py](src/superstore_agent/mcp_server.py) |
+| Questions, scorer and reports | [evaluation/](evaluation) |
 
-```text
-Sample_Superstore.csv
-        |
-        v
-prepare_data.py
-        |
-        v
-sales_documents.csv
-        |
-        v
-build_vector_db.py
-        |
-        v
-ChromaDB Vector Store
-        |
-        v
-rag_app.py
-        |
-        v
-User Question → Retrieved Context → LLM Answer
-```
+Why it is built this way: [docs/decisions/](docs/decisions).
 
-## 📁 Project Structure
+## Run it
 
-```text
-RAG_Superstore/
-│
-├── data/
-│   ├── Sample_Superstore.csv          # Original Superstore dataset
-│   └── sales_documents.csv            # Generated text documents
-│
-├── chroma_db/                         # Persistent ChromaDB vector database
-│
-├── src/
-│   ├── prepare_data.py                # Converts CSV rows and summaries into text documents
-│   ├── build_vector_db.py             # Creates embeddings and stores them in ChromaDB
-│   ├── rag_app.py                     # Main RAG application for question answering
-│   └── test_queries.py                # Runs predefined evaluation questions
-│
-├── test_results_20260428_184354.json  # Saved test output
-├── test_results_20260428_191402.json  # Saved test output
-├── requierments.txt                   # Project dependencies
-└── README.md
-```
-
-> Note: The dependency file is currently named `requierments.txt`. A recommended improvement is to rename it to `requirements.txt`.
-
-## 🛠️ Technologies Used
-
-* Python
-* Pandas
-* NumPy
-* ChromaDB
-* Sentence Transformers
-* LangChain
-* LangChain Community
-* LangChain Ollama
-* Ollama
-* Llama 3.2 3B
-* tqdm
-
-## 🤖 Models Used
-
-### Embedding Model
-
-```text
-all-MiniLM-L6-v2
-```
-
-This model is used to convert the generated sales documents and user questions into vector embeddings.
-
-### Language Model
-
-```text
-llama3.2:3b
-```
-
-The project uses Ollama to run the local language model.
-
-## ⚙️ Installation
-
-### 1. Clone the Repository
+Python 3.14 and [Ollama](https://ollama.com).
 
 ```bash
-git clone https://github.com/MonirCSauc/RAG_Superstore.git
-cd RAG_Superstore
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt -r requirements-search.txt -e .
+ollama pull qwen3.5:4b            # 3.3 GB
+superstore-web                    # then open http://127.0.0.1:8000
 ```
 
-### 2. Create a Virtual Environment
+`requirements-search.txt` adds embedding search and is large. Without it, documents are searched by
+keyword.
 
 ```bash
-python -m venv venv
+python -m pytest                                              # needs no model
+python -m evaluation.run --system agent:qwen3.5:4b --split dev
+python -m evaluation.retrieval
 ```
 
-Activate it:
+`superstore-mcp` starts the MCP server over stdin and stdout, for clients such as Claude Desktop.
 
-#### Windows
+`docker compose up` is meant to start the app and Ollama together. The files are written, but the
+images have **not been built or run yet**.
 
-```bash
-venv\Scripts\activate
-```
+## Data
 
-#### macOS / Linux
+- **Sales:** the public Sample Superstore dataset, 9,994 order lines from 2014 to 2017.
+- **Documents:** the 23 files in `data/documents/` are **synthetic**. They were written for this
+  project, because the company is fictional and has no real policies.
 
-```bash
-source venv/bin/activate
-```
+## Known limits
 
-### 3. Install Dependencies
+- An answer takes most of a minute on a laptop, and one question is answered at a time.
+- The number check proves that a number came from a tool, not that the tool was asked the right thing.
+- "Who are our top customers?" is answered by sales instead of asking "by sales or by profit?"
+- On the held-out questions, 4 of 54 answers were wrong and stated as if they were right.
+- Document questions are clearly weaker: 6 of 11 correct.
+- Questions that need a rule from a document and then a calculation are the weakest kind.
+- The questions and answer keys were written by the people who built the system.
 
-The repo currently contains a file named `requierments.txt`.
+## Authors
 
-```bash
-pip install -r requierments.txt
-```
-
-If you rename it to the standard spelling, use:
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Install and Run Ollama
-
-Make sure Ollama is installed on your machine.
-
-Then pull the required model:
-
-```bash
-ollama pull llama3.2:3b
-```
-
-## 🚀 How to Run the Project
-
-### Step 1: Prepare the Data
-
-Convert the structured Superstore CSV into natural-language documents:
-
-```bash
-python src/prepare_data.py
-```
-
-This creates:
-
-```text
-data/sales_documents.csv
-```
-
-### Step 2: Build the Vector Database
-
-Generate embeddings and store the document chunks in ChromaDB:
-
-```bash
-python src/build_vector_db.py
-```
-
-This creates or updates the persistent vector database in:
-
-```text
-chroma_db/
-```
-
-### Step 3: Run the RAG App
-
-Start the interactive question-answering system:
-
-```bash
-python src/rag_app.py
-```
-
-You can then ask questions such as:
-
-```text
-Which region has the best sales performance?
-```
-
-```text
-Compare Technology vs Furniture sales trends.
-```
-
-```text
-Which cities are the top performers?
-```
-
-To stop the app, type:
-
-```text
-exit
-```
-
-To clear conversation history, type:
-
-```text
-reset
-```
-
-## 🧪 Running Test Queries
-
-The project includes a testing script with predefined business questions.
-
-Run:
-
-```bash
-python src/test_queries.py
-```
-
-The script asks several questions, generates answers, and saves the results in a timestamped JSON file.
-
-Example tested questions include:
-
-* What is the sales trend over the 4-year period?
-* Which months show the highest sales?
-* Which product category generates the most revenue?
-* What sub-categories have the highest profit margins?
-* Which products are frequently sold at a discount?
-* Which region has the best sales performance?
-* Compare sales performance across different states.
-* Which cities are the top performers?
-* Compare Technology vs Furniture sales trends.
-* How does the West region compare to the East in terms of profit?
-
-## 🔍 Retrieval Logic
-
-The system includes basic query routing and filtering.
-
-It can detect keywords related to:
-
-* Years from 2014 to 2017
-* Regions such as West, East, Central, and South
-* Categories such as Furniture, Technology, and Office Supplies
-* Document types such as city summaries, state summaries, monthly summaries, yearly trends, discount summaries, and category summaries
-
-This improves retrieval by selecting more relevant documents from the vector database before generating the final answer.
-
-## 📌 Example Questions
-
-```text
-What is the sales trend over the 4-year period?
-```
-
-```text
-Which months show the highest sales? Is there seasonality?
-```
-
-```text
-Which product category generates the most revenue?
-```
-
-```text
-What sub-categories have the highest profit margins?
-```
-
-```text
-Which products are frequently sold at a discount?
-```
-
-```text
-Which region has the best sales performance?
-```
-
-```text
-Compare sales performance across different states.
-```
-
-```text
-Which cities are the top performers?
-```
-
-```text
-Compare Technology vs Furniture sales trends.
-```
-
-```text
-How does the West region compare to the East in terms of profit?
-```
-
-## 📈 Key Features
-
-* Converts structured CSV data into natural-language documents
-* Generates transaction-level and summary-level documents
-* Uses ChromaDB for persistent vector storage
-* Uses sentence-transformer embeddings for semantic search
-* Uses Ollama with Llama 3.2 3B for local response generation
-* Supports interactive question answering
-* Maintains short conversation history
-* Includes query filtering for years, categories, regions, and document types
-* Includes a test script for evaluating multiple business questions
-
-## ✅ Strengths of the Project
-
-* Runs locally using Ollama
-* Does not require a paid API key
-* Combines structured data analysis with natural-language querying
-* Uses multiple document types to improve retrieval quality
-* Demonstrates a practical business intelligence use case for RAG
-* Stores the vector database persistently using ChromaDB
-
-## ⚠️ Limitations
-
-* Some answers may depend heavily on retrieval quality.
-* The system may occasionally retrieve incomplete context for broad comparison questions.
-* The LLM may need stronger prompting or post-processing for precise numerical analysis.
-* The current system does not directly run SQL or Pandas calculations at query time.
-* The dependency file name is misspelled as `requierments.txt`.
-* The project currently runs through the command line and does not include a web interface.
-
-
-## 👥 Authors
-
-* Ahmed M. Monir
-* Beshoy M. Botros
-
+Ahmed M. Monir and Beshoy M. Botros

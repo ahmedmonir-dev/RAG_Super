@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "superstore-agent"
+version = "0.1.0"
+description = "Answers business questions about the Sample Superstore data; code computes every number."
+requires-python = ">=3.14"
+authors = [{ name = "Ahmed Monir" }, { name = "Beshoy Botros" }]
+dynamic = ["dependencies"]
+
+[project.scripts]
+superstore-web = "superstore_agent.api:main"
+superstore-mcp = "superstore_agent.mcp_server:main"
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+superstore_agent = ["*.yaml", "prompts/*.md", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+# The baseline is kept as it was, so its scores stay comparable.
+extend-exclude = ["legacy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "BLE", "ANN001", "ANN201"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN"]
+
+[tool.mypy]
+files = ["src", "evaluation"]
+strict = true
+
+# Only the legacy baseline needs langchain, so it is not installed in CI.
+[[tool.mypy.overrides]]
+module = "langchain_core.*"
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = "evaluation.systems"
+disallow_subclassing_any = false

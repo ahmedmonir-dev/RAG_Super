@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superstore Analytics Agent</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Superstore Analytics Agent</h1>
+  <p>Ask about sales from 2014 to 2017 or about the company's policies. The model picks the query,
+  the database computes every number.</p>
+</header>
+<main id="chat" aria-live="polite">
+  <section id="examples">
+    <button type="button">How much more profit did the West make than the East?</button>
+    <button type="button">Show quarterly sales for 2016.</button>
+    <button type="button">Which Furniture sub-categories broke the discount policy's limit?</button>
+    <button type="button">Who are our top customers?</button>
+    <button type="button">How many products were returned in 2016?</button>
+  </section>
+</main>
+<form id="form">
+  <label for="question" class="hidden">Your question</label>
+  <input id="question" maxlength="500" autocomplete="off" placeholder="Ask a question" required>
+  <button id="send">Ask</button>
+  <button id="reset" type="button">New conversation</button>
+</form>
+<footer>The policy documents are synthetic: they were written for this demo.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
