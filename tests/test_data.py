@@ -1,4 +1,4 @@
-"""The facts listed in CLAUDE.md, checked against the CSV."""
+"""Known facts about the Superstore data, checked against the CSV."""
 
 import pytest
 

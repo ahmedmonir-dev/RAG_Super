@@ -12,3 +12,6 @@ venv/
 chroma_db/
 # Built from data/ by superstore_agent.warehouse
 var/
+# Local assistant notes, kept out of the repo
+CLAUDE.md
+.claude/
